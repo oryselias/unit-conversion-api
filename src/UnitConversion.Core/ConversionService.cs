@@ -29,6 +29,13 @@ public sealed class ConversionService
         }
 
         var baseValue = value * fromUnit.Factor + fromUnit.Offset;
-        return (baseValue - toUnit.Offset) / toUnit.Factor;
+        var result = (baseValue - toUnit.Offset) / toUnit.Factor;
+
+        if (!double.IsFinite(result))
+        {
+            throw new InvalidValueException("Result exceeds representable range.");
+        }
+
+        return result;
     }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using UnitConversion.Api.Models;
 using UnitConversion.Core;
@@ -30,7 +31,8 @@ public class ConversionsController : ControllerBase
             return BadRequest(CreateProblem("Both 'from' and 'to' unit symbols are required."));
         }
 
-        if (string.IsNullOrWhiteSpace(value) || !double.TryParse(value, out var numericValue))
+        if (string.IsNullOrWhiteSpace(value)
+            || !double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var numericValue))
         {
             return BadRequest(CreateProblem("A valid numeric 'value' query parameter is required."));
         }

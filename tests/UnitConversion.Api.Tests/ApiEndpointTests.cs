@@ -56,6 +56,36 @@ public class ConversionsEndpointTests : IClassFixture<WebApplicationFactory<Prog
         var response = await _client.GetAsync(url);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Convert_CommaSeparatedValue_Returns400()
+    {
+        var response = await _client.GetAsync("/api/v1/conversions?from=m&to=ft&value=1%2C234");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Conversion request failed", problem.GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task Convert_OverflowingResult_Returns400()
+    {
+        var response = await _client.GetAsync("/api/v1/conversions?from=km&to=mm&value=1e308");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains("representable range", problem.GetProperty("detail").GetString());
+    }
+
+    [Theory]
+    [InlineData("NaN")]
+    [InlineData("Infinity")]
+    public async Task Convert_NonFiniteValue_Returns400(string value)
+    {
+        var response = await _client.GetAsync($"/api/v1/conversions?from=m&to=ft&value={value}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }
 
 public class UnitsEndpointTests : IClassFixture<WebApplicationFactory<Program>>

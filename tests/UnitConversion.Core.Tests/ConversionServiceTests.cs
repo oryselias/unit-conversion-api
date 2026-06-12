@@ -71,4 +71,21 @@ public class ConversionServiceTests
     {
         Assert.Throws<CrossCategoryConversionException>(() => _service.Convert(1, "m", "kg"));
     }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void Convert_NonFiniteInput_Throws(double value)
+    {
+        var ex = Assert.Throws<InvalidValueException>(() => _service.Convert(value, "m", "ft"));
+        Assert.Contains("Invalid conversion value", ex.Message);
+    }
+
+    [Fact]
+    public void Convert_NonFiniteResult_Throws()
+    {
+        var ex = Assert.Throws<InvalidValueException>(() => _service.Convert(1e308, "km", "mm"));
+        Assert.Equal("Result exceeds representable range.", ex.Message);
+    }
 }

@@ -8,5 +8,10 @@ public class InvalidValueException : Exception
         Value = value;
     }
 
+    public InvalidValueException(string message)
+        : base(message)
+    {
+    }
+
     public double Value { get; }
 }
